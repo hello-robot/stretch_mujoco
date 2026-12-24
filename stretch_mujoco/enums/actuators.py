@@ -164,6 +164,10 @@ class Actuators(Enum):
     def get_position(self, status: StatusStretchJoints) -> float:
         if self in [Actuators.base_rotate, Actuators.base_translate]:
             raise Exception(f"Please use `get_position_relative()` for {self.name}")
+        if self == Actuators.left_wheel_vel:
+            return status.base.left_wheel_pos
+        if self == Actuators.right_wheel_vel:
+            return status.base.right_wheel_pos
         return self._get_status_attribute(True, status)
 
     def get_position_relative(self, status: StatusStretchJoints) -> tuple[float, float, float]:

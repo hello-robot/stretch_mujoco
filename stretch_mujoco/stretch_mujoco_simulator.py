@@ -294,8 +294,6 @@ class StretchMujocoSimulator:
             return False
         return True
 
-    _last_movement_positions: dict[Actuators, float | tuple[float, float, float]] = {}
-
     def wait_while_is_moving(
         self,
         actuator: str | Actuators,
@@ -310,38 +308,24 @@ class StretchMujocoSimulator:
         if isinstance(actuator, str):
             actuator = Actuators[actuator]
 
+        last_position = None
+
         def check_if_moved():
             """Checks movement, returns True if movement is detected."""
+            nonlocal last_position
             time.sleep(check_interval)
 
-            if actuator in [
-                Actuators.left_wheel_vel,
-                Actuators.right_wheel_vel,
-                Actuators.base_rotate,
-                Actuators.base_translate,
-            ]:
-                current_position = actuator.get_position_relative(
-                    self.pull_status()
-                )
-                if actuator == Actuators.left_wheel_vel or actuator == Actuators.base_translate:
-                    current_position = current_position[0]
-                elif actuator == Actuators.right_wheel_vel:
-                    current_position = current_position[1]
-                elif actuator == Actuators.base_rotate:
-                    current_position = current_position[2]
+            status = self.pull_status()
+            if actuator in [Actuators.base_rotate, Actuators.base_translate]:
+                x, _, theta = actuator.get_position_relative(status)
+                current_position = theta if actuator == Actuators.base_rotate else x
             else:
-                current_position = actuator.get_position(self.pull_status())
+                current_position = actuator.get_position(status)
 
-            if not actuator in self._last_movement_positions:
-                self._last_movement_positions[actuator] = current_position
-                return True
-
-            last_position = self._last_movement_positions[actuator]
-
-            is_moved = not np.isclose(current_position, last_position, atol=position_tolerance)
-
-            self._last_movement_positions[actuator] = current_position
-
+            is_moved = last_position is None or not np.isclose(
+                current_position, last_position, atol=position_tolerance
+            )
+            last_position = current_position
             return is_moved
 
         if not block_until_check_succeeds(

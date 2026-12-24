@@ -500,6 +500,9 @@ class MujocoServer:
             0
         ]  # This is still in sim gripper range
 
+        # Use joint angles in radians, independent of actuator gearing.
+        new_status.base.left_wheel_pos = self.mjdata.joint("joint_left_wheel").qpos[0]
+        new_status.base.right_wheel_pos = self.mjdata.joint("joint_right_wheel").qpos[0]
         left_wheel_vel = self.mjdata.actuator("left_wheel_vel").velocity[0]
         right_wheel_vel = self.mjdata.actuator("right_wheel_vel").velocity[0]
         (
