@@ -364,13 +364,16 @@ def get_depth_color_map(depth_image, clor_map=cv2.COLORMAP_JET):
     """
     Get depth color map
     """
-    depth_min = np.min(depth_image)
-    depth_max = np.max(depth_image)
-
-    normalized_depth = (depth_image - depth_min) / (depth_max - depth_min)
-    depth_8bit = ((1 - normalized_depth) * 255).astype(np.uint8)
-    depth_8bit = cv2.applyColorMap(depth_8bit, clor_map)
-    return depth_8bit
+    # Keep invalid pixels and frames without a depth range at color index zero.
+    depth_8bit = np.zeros(depth_image.shape, dtype=np.uint8)
+    valid = np.isfinite(depth_image)
+    values = depth_image[valid]
+    if values.size:
+        depth_min, depth_max = values.min(), values.max()
+        if depth_max > depth_min:
+            normalized_depth = (values - depth_min) / (depth_max - depth_min)
+            depth_8bit[valid] = ((1 - normalized_depth) * 255).astype(np.uint8)
+    return cv2.applyColorMap(depth_8bit, clor_map)
 
 
 def dataclass_from_dict(klass, dict_data: dict):
