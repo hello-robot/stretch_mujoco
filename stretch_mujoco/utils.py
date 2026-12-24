@@ -303,7 +303,9 @@ def insert_line_after_mujoco_tag(xml_string: str, line_to_insert: str) -> str:
     pattern = r'(<mujoco\s+model="base"\s*>)'
 
     # Use re.sub to insert the new line after the matched tag
-    modified_xml = re.sub(pattern, f"\\1\n    {line_to_insert}", xml_string, count=1)
+    modified_xml = re.sub(
+        pattern, lambda match: f"{match[1]}\n    {line_to_insert}", xml_string, count=1
+    )
 
     return modified_xml
 
@@ -321,18 +323,13 @@ def get_absolute_path_stretch_xml(robot_pose_attrib: dict | None = None) -> str:
     with open(default_robot_xml_path, "r") as f:
         default_robot_xml = f.read()
 
-    default_robot_xml = re.sub(
-        'assetdir="assets"', f'assetdir="{models_path + "/assets"}"', default_robot_xml
-    )
+    assets = models_path + "/assets"
+    default_robot_xml = default_robot_xml.replace('assetdir="assets"', f'assetdir="{assets}"')
 
-    # find all the line which has the pattrn {file="something.type"}
-    # and replace the file path with the absolute path
-    pattern = r'file="(.+?)"'
-    for match in re.finditer(pattern, default_robot_xml):
-        file_path = match.group(1)
-        default_robot_xml = default_robot_xml.replace(
-            file_path, models_path + "/assets/" + file_path
-        )
+    # Replace each file attribute once, keeping Windows backslashes literal.
+    default_robot_xml = re.sub(
+        r'\bfile="([^"]+)"', lambda match: f'file="{assets}/{match[1]}"', default_robot_xml
+    )
 
     if robot_pose_attrib is not None:
         pos = f'pos="{robot_pose_attrib["pos"]}" quat="{robot_pose_attrib["quat"]}"'
