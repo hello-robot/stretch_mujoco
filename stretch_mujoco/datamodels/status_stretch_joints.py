@@ -18,6 +18,8 @@ class BaseStatus:
     theta:float
     x_vel:float
     theta_vel:float
+    left_wheel_pos: float = 0.0
+    right_wheel_pos: float = 0.0
 
     @staticmethod
     def default():
