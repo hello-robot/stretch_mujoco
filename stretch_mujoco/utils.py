@@ -157,13 +157,14 @@ class FpsCounter:
         """
         self._fps_counter += 1
 
-        elapsed = time.perf_counter() - self._wall_time
+        new_wall_time = time.perf_counter()
+        elapsed = new_wall_time - self._wall_time
         # When one second has passed, count:
         if elapsed >= 1.0:
-            new_wall_time = time.perf_counter()
-            
-            if sim_time:
-                self.sim_to_real_ratio = (sim_time - self._last_sim_time)/(new_wall_time - self._wall_time)
+            if sim_time is not None:
+                # A simulation reset interrupts the measurement interval.
+                sim_elapsed = sim_time - self._last_sim_time
+                self.sim_to_real_ratio = sim_elapsed / elapsed if sim_elapsed >= 0 else None
                 self._last_sim_time = sim_time
 
             self.fps = self._fps_counter / elapsed
