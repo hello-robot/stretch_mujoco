@@ -147,15 +147,11 @@ class Actuators(Enum):
     def _get_base_status_attribute(
         self, is_position: bool, status: StatusStretchJoints
     ) -> tuple[float, float, float]:
-        x = "x" if is_position else "x_vel"
-        y = "y" if is_position else "y_vel"
-        theta = "theta" if is_position else "theta_vel"
         if self in [Actuators.base_rotate, Actuators.base_translate]:
-            return (
-                getattr(status.base, x),
-                getattr(status.base, y),
-                getattr(status.base, theta),
-            )
+            if is_position:
+                return status.base.x, status.base.y, status.base.theta
+            # Differential-drive odometry reports forward velocity and yaw rate only.
+            return status.base.x_vel, 0.0, status.base.theta_vel
 
         raise NotImplementedError(
             f"Get {'Position' if is_position else 'Velocity'}  for {self.name} is not implemented."
