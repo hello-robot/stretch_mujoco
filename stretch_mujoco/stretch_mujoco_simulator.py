@@ -287,8 +287,15 @@ class StretchMujocoSimulator:
             pos = move_command.pos
             actual = actuator.get_position(self.pull_status())
             error = pos - actual
+            if actuator in (Actuators.arm, Actuators.lift):
+                difference = f"{error * 100:.1f}cm"
+            elif actuator == Actuators.gripper:
+                # Gripper status is mapped into the configured gripper range.
+                difference = f"{error:.1f}"
+            else:
+                difference = f"{np.degrees(error):.1f}deg"
             click.secho(
-                f"Timeout: Joint {actuator.name} did not reach {pos}. Actual: {actual:.4f} Diff: {error*100:.4f}cm",
+                f"Timeout: Joint {actuator.name} did not reach {pos}. Actual: {actual:.4f} Diff: {difference}",
                 fg="red",
             )
             return False
