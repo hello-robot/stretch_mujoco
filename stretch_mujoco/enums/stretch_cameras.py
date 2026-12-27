@@ -226,7 +226,7 @@ class CameraSettings:
     ) -> int:
         """Calculates vertical FOV from horizontal using aspect ratio."""
         horizontal_fov = np.radians(fov_horizontal_degrees)
-        aspect_ratio = width / height
+        aspect_ratio = height / width
         vertical_fov = np.rad2deg(2 * np.arctan(np.tan(horizontal_fov / 2) * aspect_ratio))
         return int(abs(vertical_fov))
 
